@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 
 import aiohttp
 
-from ...common import Marketprice, average_marketdata
+from ...common import Marketprice, average_marketdata, redact_token
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -143,9 +143,10 @@ class EntsoeTransparency:
 
     async def _fetch_data(self, url, params):
         """Perform the HTTP GET request."""
-        async with self._session.get(url, params=params) as resp:
-            resp.raise_for_status()
-            return await resp.text()
+        with redact_token():
+            async with self._session.get(url, params=params) as resp:
+                resp.raise_for_status()
+                return await resp.text()
 
     def _extract_marketdata(self, xml_text) -> list[Marketprice]:
         """Extract prices (€/MWh → €/kWh) from XML, filling missing positions."""

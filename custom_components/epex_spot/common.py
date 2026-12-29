@@ -1,8 +1,26 @@
+import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 
+import aiohttp
 from homeassistant.util import dt
 
 from .const import UOM_EUR_PER_KWH
+
+# URL parameters which contain an API token
+TOKEN_PARAMETERS = re.compile(r"\b(securityToken|token|key)=[^&\s'\"]+")
+
+
+@contextmanager
+def redact_token() -> Iterator[None]:
+    """Remove the API token from request errors, as their text contains the URL."""
+    try:
+        yield
+    except aiohttp.ClientError as err:
+        message = TOKEN_PARAMETERS.sub(r"\1=REDACTED", str(err))
+        # The original error must not be part of the traceback
+        raise aiohttp.ClientError(message or type(err).__name__) from None
 
 
 class Marketprice:

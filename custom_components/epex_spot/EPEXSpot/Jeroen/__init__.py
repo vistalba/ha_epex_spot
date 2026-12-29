@@ -6,7 +6,7 @@ from datetime import timedelta
 import aiohttp
 from homeassistant.util import dt as dt_util
 
-from ...common import Marketprice, average_marketdata
+from ...common import Marketprice, average_marketdata, redact_token
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,28 +85,29 @@ class Jeroen:
 
         raw_quarter_data: list[Marketprice] = []
         try:
-            async with self._session.get(self.URL, params=params) as resp:
-                resp.raise_for_status()
-                data = await resp.json()
+            with redact_token():
+                async with self._session.get(self.URL, params=params) as resp:
+                    resp.raise_for_status()
+                    data = await resp.json()
 
-                if isinstance(data, list):
-                    for entry in data:
-                        utc_str = f"{entry['datum_utc']}+00:00"
-                        start_time = dt_util.parse_datetime(utc_str)
+            if isinstance(data, list):
+                for entry in data:
+                    utc_str = f"{entry['datum_utc']}+00:00"
+                    start_time = dt_util.parse_datetime(utc_str)
 
-                        if not start_time:
-                            continue
+                    if not start_time:
+                        continue
 
-                        price_str = entry["prijs_excl_belastingen"].replace(",", ".")
-                        price = float(price_str)
-                        
-                        raw_quarter_data.append(
-                            Marketprice(
-                                duration=15,
-                                start_time=start_time,
-                                price=round(price, 6)
-                            )
+                    price_str = entry["prijs_excl_belastingen"].replace(",", ".")
+                    price = float(price_str)
+
+                    raw_quarter_data.append(
+                        Marketprice(
+                            duration=15,
+                            start_time=start_time,
+                            price=round(price, 6)
                         )
+                    )
 
         except (aiohttp.ClientError, TimeoutError) as err:
             _LOGGER.error(f"Error fetching Jeroen.nl data: {err}")
