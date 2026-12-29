@@ -26,7 +26,16 @@ jobs:
         run: ruff check custom_components/epex_spot/
 
   pytest:
+    name: pytest (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: minimum Home Assistant
+            requirements: requirements_test_min.txt
+          - name: latest Home Assistant
+            requirements: requirements_test.txt
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -34,12 +43,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - name: Install dependencies
-        run: |
-          pip install pytest-homeassistant-custom-component pytest-mock time_machine
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: pip install -r ${{ matrix.requirements }}
+
+      - name: Show Home Assistant version
+        run: python -c "from homeassistant.const import __version__; print(__version__)"
 
       - name: Run Tests
         run: |
