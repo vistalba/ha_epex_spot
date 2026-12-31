@@ -5,7 +5,7 @@ from datetime import datetime
 
 import aiohttp
 
-from ...common import Marketprice
+from ...common import Marketprice, redact_token
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,18 +55,17 @@ class Energyforecast:
         self._marketdata = self._extract_marketdata(data["forecast"]["data"])
 
     async def _fetch_data(self, url):
-        async with self._session.get(
-            url,
-            params={
-                "token": self._token,
-                "fixed_cost_cent": 0,
-                "vat": 0,
-                "resolution": self._resolution,
-                "market_zone": self._market_area,
-            },
-        ) as resp:
-            resp.raise_for_status()
-            return await resp.json()
+        params = {
+            "token": self._token,
+            "fixed_cost_cent": 0,
+            "vat": 0,
+            "resolution": self._resolution,
+            "market_zone": self._market_area,
+        }
+        with redact_token():
+            async with self._session.get(url, params=params) as resp:
+                resp.raise_for_status()
+                return await resp.json()
 
     def _extract_marketdata(self, data):
         entries = []
