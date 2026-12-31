@@ -19,8 +19,10 @@ def redact_token() -> Iterator[None]:
         yield
     except aiohttp.ClientError as err:
         message = TOKEN_PARAMETERS.sub(r"\1=REDACTED", str(err))
+        redacted = aiohttp.ClientError(message or type(err).__name__)
+        redacted.status = getattr(err, "status", None)
         # The original error must not be part of the traceback
-        raise aiohttp.ClientError(message or type(err).__name__) from None
+        raise redacted from None
 
 
 class Marketprice:
