@@ -1,0 +1,4 @@
+# Latest Home Assistant release, installed by the matching version of this package
+pytest-homeassistant
+pytest-mock
+time_machine

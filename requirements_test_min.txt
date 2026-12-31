@@ -1,0 +1,7 @@
+# Oldest supported Home Assistant release, keep in sync with hacs.json.
+# pytest-homeassistant is only available for 2026.11 and later.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.10.0/homeassistant/package_constraints.txt
+homeassistant==2026.10.0
+pytest-homeassistant-custom-component==0.13.371
+pytest-mock
+time_machine
