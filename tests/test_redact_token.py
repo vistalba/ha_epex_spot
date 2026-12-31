@@ -121,3 +121,4 @@ async def test_raised_error(session, source_name):
     _assert_redacted("".join(traceback.format_exception(exc_info.value)), TOKENS[0])
     assert "=REDACTED" in str(exc_info.value)
     assert "Service Unavailable" in str(exc_info.value) or "timeout" in str(exc_info.value)
+    assert exc_info.value.status == (503 if "503" in str(exc_info.value) else None)
