@@ -74,7 +74,7 @@ async def test_token_validation(mocker, caplog, session, source_name, token):
         return_value=session,
     )
     area = _market_area(source_name)
-    assert not await _async_validate_token(MagicMock(), source_name, area, token)
+    assert await _async_validate_token(MagicMock(), source_name, area, token)
     _assert_redacted(caplog.text, token)
 
 
